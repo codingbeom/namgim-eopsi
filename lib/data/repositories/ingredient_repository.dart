@@ -6,6 +6,7 @@ import '../../domain/models.dart';
 import '../../domain/open_plan.dart';
 import '../../domain/shelf_life.dart';
 import '../db/app_database.dart';
+import '../db/seed_data.dart';
 import 'mappers.dart';
 import 'shelf_life_repository.dart';
 
@@ -43,6 +44,11 @@ abstract class IngredientRepository {
     required bool moveToFridge,
     DateTime? openedAt,
   });
+
+  /// Inserts demo rows whose names are not already stored.
+  ///
+  /// Eaten or discarded copies do not count, so a cleared demo can come back.
+  Future<int> addMissingSamples({DateTime? today});
 }
 
 class DriftIngredientRepository implements IngredientRepository {
@@ -155,5 +161,25 @@ class DriftIngredientRepository implements IngredientRepository {
       openedAt: openedAt ?? DateTime.now(),
       moveTo: moveToFridge ? StorageLocation.fridge : null,
     );
+  }
+
+  @override
+  Future<int> addMissingSamples({DateTime? today}) async {
+    final day = dateOnly(today ?? DateTime.now());
+    final existing = await watchAll().first;
+    final storedNames = {
+      for (final item in existing)
+        if (item.status == IngredientStatus.stored) item.name,
+    };
+    var added = 0;
+    for (final seed in sampleIngredients) {
+      if (storedNames.contains(seed.name)) continue;
+      await _db.ingredientDao.insertIngredient(
+        sampleIngredientCompanion(seed, day),
+      );
+      storedNames.add(seed.name);
+      added += 1;
+    }
+    return added;
   }
 }

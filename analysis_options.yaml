@@ -15,6 +15,11 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # Flutter 3.47+ marks package:flutter/material.dart deprecated in favor of
+    # the split material_ui package. This app keeps the framework import so
+    # the same sources still analyze on the SDK the project was written for.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

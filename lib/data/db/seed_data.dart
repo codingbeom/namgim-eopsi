@@ -27,15 +27,21 @@ class FavoriteSeed {
 }
 
 class IngredientSeed {
-  const IngredientSeed(this.name, this.location, this.daysFromToday);
+  const IngredientSeed(
+    this.name,
+    this.location,
+    this.daysFromToday, {
+    this.opened = false,
+  });
 
   final String name;
   final StorageLocation location;
   final int daysFromToday;
+  final bool opened;
 }
 
-/// Starter shelf-life guesses for a one-person kitchen.
-/// Week 1 of the plan is the place to replace these with researched numbers.
+/// On-device shelf-life defaults for a one-person kitchen.
+/// These numbers fill the date when a barcode or photo does not.
 const shelfLifeSeeds = <ShelfLifeSeed>[
   ShelfLifeSeed('계란', StorageLocation.fridge, 21, category: '단백질'),
   ShelfLifeSeed(
@@ -238,11 +244,16 @@ const favoriteSeeds = <FavoriteSeed>[
   FavoriteSeed('식빵', StorageLocation.pantry, 4),
 ];
 
-/// Demo inventory so home and recipes are useful on first launch.
+/// Demo inventory so a first launch already shows overdue, soon, and later food.
+///
+/// 밥 is left out on purpose: recipes treat it as a household staple. 김치는
+/// stored here, so a recipe uses that row instead of assuming one.
 const sampleIngredients = <IngredientSeed>[
+  IngredientSeed('시금치', StorageLocation.fridge, -1),
   IngredientSeed('두부', StorageLocation.fridge, 1),
-  IngredientSeed('우유', StorageLocation.fridge, 2),
+  IngredientSeed('우유', StorageLocation.fridge, 2, opened: true),
   IngredientSeed('대파', StorageLocation.fridge, 3),
+  IngredientSeed('김치', StorageLocation.fridge, 5),
   IngredientSeed('식빵', StorageLocation.pantry, 2),
   IngredientSeed('계란', StorageLocation.fridge, 16),
   IngredientSeed('양파', StorageLocation.pantry, 25),

@@ -158,11 +158,12 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
   }
 
   Future<void> _pickDate() async {
+    final bounds = expiryPickerBounds(initial: _expiry, now: DateTime.now());
     final picked = await showDatePicker(
       context: context,
-      initialDate: _expiry,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      initialDate: bounds.initial,
+      firstDate: bounds.first,
+      lastDate: bounds.last,
     );
     if (picked == null) return;
     setState(() {

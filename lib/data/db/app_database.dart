@@ -40,5 +40,11 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await seedNamgim(this);
     },
+    // Opening an existing file must not reseed or drop rows. When the schema
+    // grows, add columns here and leave user data in place.
+    onUpgrade: (migrator, from, to) async {},
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
   );
 }

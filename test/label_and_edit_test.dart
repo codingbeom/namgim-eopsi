@@ -452,6 +452,50 @@ void main() {
     expect(find.text('재료 수정'), findsOneWidget);
     expect(find.textContaining('주차'), findsNothing);
   });
+
+  testWidgets('a long-past expiry still opens the date picker', (tester) async {
+    _phone(tester);
+    final now = DateTime.now();
+    final item = IngredientItem(
+      id: 3,
+      name: '된장',
+      quantity: 1,
+      storageLocation: StorageLocation.pantry,
+      expiryDate: DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(const Duration(days: 400)),
+      isOpened: false,
+      openedAt: null,
+      status: IngredientStatus.stored,
+      createdAt: now,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ingredientsProvider.overrideWith((ref) => Stream.value([item])),
+          settingsProvider.overrideWith(
+            (ref) => Stream.value(NotificationPrefs.defaults),
+          ),
+          favoritesProvider.overrideWith(
+            (ref) => Stream.value(const <FavoriteItem>[]),
+          ),
+          shelfLifeProvider.overrideWith(
+            (ref) => Stream.value(const <ShelfLifeRule>[]),
+          ),
+        ],
+        child: const NamgimApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('된장'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('유통기한'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _SavedDetails {
@@ -508,6 +552,9 @@ class _RecordingIngredients implements IngredientRepository {
     required bool moveToFridge,
     DateTime? openedAt,
   }) async {}
+
+  @override
+  Future<int> addMissingSamples({DateTime? today}) async => 0;
 
   @override
   Future<void> updateDetails({

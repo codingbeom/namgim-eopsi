@@ -17,9 +17,34 @@ class IngredientsScreen extends ConsumerStatefulWidget {
   ConsumerState<IngredientsScreen> createState() => _IngredientsScreenState();
 }
 
-class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
+class _IngredientsScreenState extends ConsumerState<IngredientsScreen>
+    with SingleTickerProviderStateMixin {
   IngredientStatus _status = IngredientStatus.stored;
   final Set<int> _hidden = {};
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 4, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _openPlace(StorageLocation? place) {
+    final index = switch (place) {
+      StorageLocation.fridge => 1,
+      StorageLocation.freezer => 2,
+      StorageLocation.pantry => 3,
+      null => null,
+    };
+    if (index == null || _tabs.index == index) return;
+    _tabs.index = index;
+  }
 
   List<IngredientItem> _visible(List<IngredientItem> items) {
     return [
@@ -43,96 +68,95 @@ class _IngredientsScreenState extends ConsumerState<IngredientsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(ingredientTabCueProvider, (previous, next) {
+      _openPlace(ref.read(ingredientTabCueProvider.notifier).place);
+    });
     final items = ref.watch(ingredientsProvider);
     final prefs =
         ref.watch(settingsProvider).value ?? NotificationPrefs.defaults;
     final now = DateTime.now();
 
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('식재료'),
-          actions: [
-            IconButton(
-              tooltip: '재료 추가',
-              onPressed: () => context.push('/add'),
-              icon: const Icon(Icons.add),
-            ),
-          ],
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => context.push('/add'),
-          icon: const Icon(Icons.add),
-          label: const Text('재료 추가'),
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: SegmentedButton<IngredientStatus>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: IngredientStatus.stored,
-                    label: Text('보관'),
-                  ),
-                  ButtonSegment(
-                    value: IngredientStatus.eaten,
-                    label: Text('먹음'),
-                  ),
-                  ButtonSegment(
-                    value: IngredientStatus.discarded,
-                    label: Text('버림'),
-                  ),
-                ],
-                selected: {_status},
-                onSelectionChanged: (value) {
-                  setState(() => _status = value.first);
-                },
-              ),
-            ),
-            const TabBar(
-              tabs: [
-                Tab(text: '전체'),
-                Tab(text: '냉장'),
-                Tab(text: '냉동'),
-                Tab(text: '상온'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('식재료'),
+        actions: [
+          IconButton(
+            tooltip: '재료 추가',
+            onPressed: () => context.push('/add'),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/add'),
+        icon: const Icon(Icons.add),
+        label: const Text('재료 추가'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SegmentedButton<IngredientStatus>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: IngredientStatus.stored,
+                  label: Text('보관'),
+                ),
+                ButtonSegment(value: IngredientStatus.eaten, label: Text('먹음')),
+                ButtonSegment(
+                  value: IngredientStatus.discarded,
+                  label: Text('버림'),
+                ),
               ],
+              selected: {_status},
+              onSelectionChanged: (value) {
+                setState(() => _status = value.first);
+              },
             ),
-            Expanded(
-              child: AsyncBody<List<IngredientItem>>(
-                value: items,
-                data: (all) {
-                  final visible = _visible(all);
-                  return TabBarView(
-                    children: [
+          ),
+          TabBar(
+            controller: _tabs,
+            tabs: const [
+              Tab(text: '전체'),
+              Tab(text: '냉장'),
+              Tab(text: '냉동'),
+              Tab(text: '상온'),
+            ],
+          ),
+          Expanded(
+            child: AsyncBody<List<IngredientItem>>(
+              value: items,
+              data: (all) {
+                final visible = _visible(all);
+                return TabBarView(
+                  controller: _tabs,
+                  children: [
+                    _LocationList(
+                      items: visible,
+                      location: null,
+                      status: _status,
+                      prefs: prefs,
+                      now: now,
+                      onDismiss: _dismiss,
+                    ),
+                    for (final location in StorageLocation.values)
                       _LocationList(
-                        items: visible,
-                        location: null,
+                        items: visible
+                            .where((item) => item.storageLocation == location)
+                            .toList(),
+                        location: location,
                         status: _status,
                         prefs: prefs,
                         now: now,
                         onDismiss: _dismiss,
                       ),
-                      for (final location in StorageLocation.values)
-                        _LocationList(
-                          items: visible
-                              .where((item) => item.storageLocation == location)
-                              .toList(),
-                          location: location,
-                          status: _status,
-                          prefs: prefs,
-                          now: now,
-                          onDismiss: _dismiss,
-                        ),
-                    ],
-                  );
-                },
-              ),
+                  ],
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

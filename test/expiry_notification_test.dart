@@ -107,6 +107,47 @@ void main() {
     expect(collapsed.single.daysBefore, 7);
   });
 
+  test('an overdue item and a removed row schedule nothing', () {
+    final overdue = plan([
+      item(
+        id: 9,
+        name: '시금치',
+        location: StorageLocation.fridge,
+        expiry: DateTime(2026, 11, 20),
+      ),
+    ]);
+    expect(overdue, isEmpty);
+
+    final withBoth = plan([
+      item(
+        id: 9,
+        name: '시금치',
+        location: StorageLocation.fridge,
+        expiry: DateTime(2026, 11, 20),
+      ),
+      item(
+        id: 1,
+        name: '두부',
+        location: StorageLocation.fridge,
+        expiry: DateTime(2026, 11, 28),
+      ),
+    ]);
+    final afterDelete = plan([
+      item(
+        id: 1,
+        name: '두부',
+        location: StorageLocation.fridge,
+        expiry: DateTime(2026, 11, 28),
+      ),
+    ]);
+    expect(withBoth.map((reminder) => reminder.ingredientId), contains(1));
+    expect(
+      withBoth.map((reminder) => reminder.ingredientId),
+      isNot(contains(9)),
+    );
+    expect(afterDelete.map((reminder) => reminder.ingredientId), [1, 1]);
+  });
+
   test('drops past times, eaten and discarded rows, and keeps opened food', () {
     final at = DateTime(2026, 11, 24, 9);
     final reminders = plan([

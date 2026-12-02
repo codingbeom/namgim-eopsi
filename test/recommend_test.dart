@@ -318,4 +318,9 @@ class _RecordingIngredients implements IngredientRepository {
   }) {
     throw UnimplementedError();
   }
+
+  @override
+  Future<int> addMissingSamples({DateTime? today}) {
+    throw UnimplementedError();
+  }
 }

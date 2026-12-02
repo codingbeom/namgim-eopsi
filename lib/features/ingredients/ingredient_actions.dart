@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_toast.dart';
 import '../../core/format.dart';
+import '../../core/korean.dart';
+import '../../domain/dates.dart';
 import '../../domain/enums.dart';
 import '../../domain/models.dart';
 import '../../providers/providers.dart';
@@ -57,7 +59,7 @@ Future<void> openIngredient({
       builder: (context) => AlertDialog(
         title: const Text('냉장으로 옮길까요?'),
         content: Text(
-          '개봉한 ${item.name}은 냉장 보관이 좋아요. 기한은 ${formatMonthDay(plan.expiryDate)}로 다시 계산해요.',
+          '개봉한 ${withEun(item.name)} 냉장 보관이 좋아요. 기한은 ${formatMonthDay(plan.expiryDate)}로 다시 계산해요.',
         ),
         actions: [
           TextButton(
@@ -83,10 +85,10 @@ Future<void> openIngredient({
   if (!context.mounted) return;
 
   final message = moveToFridge
-      ? '${item.name}을 냉장으로 옮기고 기한을 ${formatMonthDay(plan.expiryDate)}로 맞췄어요'
+      ? '${withEul(item.name)} 냉장으로 옮기고 기한을 ${formatMonthDay(plan.expiryDate)}로 맞췄어요'
       : plan.shortened
       ? '${item.name} 개봉. 기한을 ${formatMonthDay(plan.expiryDate)}로 줄였어요'
-      : '${item.name}을 개봉으로 표시했어요. 기한은 그대로예요';
+      : '${withEul(item.name)} 개봉으로 표시했어요. 기한은 그대로예요';
   AppToast.show(context, message, kind: AppToastKind.info);
 }
 
@@ -129,13 +131,14 @@ class _IngredientEditorState extends ConsumerState<_IngredientEditor> {
   }
 
   Future<void> _pickDate() async {
+    final bounds = expiryPickerBounds(initial: _expiry, now: DateTime.now());
     final picked = await showDatePicker(
       context: context,
-      initialDate: _expiry,
-      firstDate: DateTime.now().subtract(const Duration(days: 30)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      initialDate: bounds.initial,
+      firstDate: bounds.first,
+      lastDate: bounds.last,
     );
-    if (picked != null) setState(() => _expiry = picked);
+    if (picked != null) setState(() => _expiry = dateOnly(picked));
   }
 
   Future<void> _save() async {

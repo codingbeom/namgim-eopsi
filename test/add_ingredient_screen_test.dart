@@ -73,6 +73,9 @@ class _RecordingIngredients implements IngredientRepository {
     required bool moveToFridge,
     DateTime? openedAt,
   }) async {}
+
+  @override
+  Future<int> addMissingSamples({DateTime? today}) async => 0;
 }
 
 Future<void> _pumpApp(

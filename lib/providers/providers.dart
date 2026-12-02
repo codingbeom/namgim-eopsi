@@ -13,6 +13,23 @@ import '../services/label_capture.dart';
 import '../services/label_capture_factory.dart';
 import '../services/notification_service.dart';
 
+/// Home storage cards ask the ingredients tab to open on this place.
+class IngredientTabCue extends Notifier<int> {
+  StorageLocation? place;
+
+  @override
+  int build() => 0;
+
+  void open(StorageLocation location) {
+    place = location;
+    state++;
+  }
+}
+
+final ingredientTabCueProvider = NotifierProvider<IngredientTabCue, int>(
+  IngredientTabCue.new,
+);
+
 final databaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase.defaults();
   ref.onDispose(database.close);

@@ -184,7 +184,12 @@ class _HomeBodyState extends ConsumerState<_HomeBody>
                     child: _StorageCard(
                       location: location,
                       summary: summaries[location]!,
-                      onTap: () => context.go('/ingredients'),
+                      onTap: () {
+                        ref
+                            .read(ingredientTabCueProvider.notifier)
+                            .open(location);
+                        context.go('/ingredients');
+                      },
                     ),
                   ),
                   if (location != StorageLocation.pantry)
@@ -468,6 +473,7 @@ class _StorageCard extends StatelessWidget {
     final color = storageColor(location.label);
     final load = _Load.of(summary.stored, summary.attention);
     return Card(
+      key: Key('storage-${location.name}'),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,

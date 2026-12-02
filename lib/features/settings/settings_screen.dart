@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../../app/version.dart';
 import '../../core/app_toast.dart';
 import '../../core/format.dart';
 import '../../core/widgets/async_body.dart';
@@ -97,11 +98,59 @@ class SettingsScreen extends ConsumerWidget {
               '1단계 개인 관리. 재료는 이 기기에만 저장되고, 계정이나 서버는 쓰지 않아요.',
               style: TextStyle(color: AppColors.muted, height: 1.4),
             ),
+            const SizedBox(height: 8),
+            const Text(
+              '버전 $appVersionLabel',
+              style: TextStyle(color: AppColors.muted),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              '처음 실행에는 기한이 지난 시금치, 개봉한 우유, 김치처럼 바로 둘러볼 예시가 담겨 있어요. 밥은 일부러 비워 두어 레시피에서 기본 재료로 계산해요.',
+              style: TextStyle(color: AppColors.muted, height: 1.4),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('restore-samples'),
+              onPressed: () => _restoreSamples(context, ref),
+              child: const Text('예시 재료 다시 담기'),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+Future<void> _restoreSamples(BuildContext context, WidgetRef ref) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('예시 재료를 다시 담을까요?'),
+      content: const Text(
+        '보관 중인 같은 이름은 건너뛰어요. 먹음·버림으로 치운 예시만 다시 들어와요. 알림 설정과 즐겨찾기는 그대로예요.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('담기'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final added = await ref
+      .read(ingredientRepositoryProvider)
+      .addMissingSamples();
+  if (!context.mounted) return;
+  AppToast.show(
+    context,
+    added == 0 ? '예시 재료가 이미 다 있어요' : '예시 재료 $added개를 다시 담았어요',
+    kind: added == 0 ? AppToastKind.info : AppToastKind.success,
+  );
 }
 
 class _NotificationPanel extends ConsumerStatefulWidget {

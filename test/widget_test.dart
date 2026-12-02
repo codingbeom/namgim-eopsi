@@ -108,6 +108,18 @@ void main() {
     await tester.tap(find.text('식재료'));
     await tester.pumpAndSettle();
     expect(find.text('개봉'), findsWidgets);
+
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('storage-fridge')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TabBar>(find.byType(TabBar)).controller?.index, 1);
+
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('storage-pantry')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TabBar>(find.byType(TabBar)).controller?.index, 3);
   });
 
   testWidgets('empty home keeps the title and explains the quiet kitchen', (

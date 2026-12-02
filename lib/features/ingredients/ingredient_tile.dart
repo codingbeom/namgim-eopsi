@@ -103,7 +103,7 @@ class IngredientTile extends StatelessWidget {
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 12),
                               child: Text(
-                                '개봉됨',
+                                '개봉함',
                                 style: TextStyle(color: AppColors.muted),
                               ),
                             ),
