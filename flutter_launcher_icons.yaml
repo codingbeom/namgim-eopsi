@@ -1,0 +1,16 @@
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/icon/app_icon.png
+  min_sdk_android: 23
+  adaptive_icon_background: "#345017"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  adaptive_icon_foreground_inset: 16
+  remove_alpha_ios: true
+  background_color_ios: "#345017"
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#F4F1E8"
+    theme_color: "#345017"

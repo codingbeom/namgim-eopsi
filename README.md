@@ -156,6 +156,15 @@ dart run build_runner build --delete-conflicting-outputs
 - iOS 쪽 이름과 아이콘은 맞춰 두었지만, 이 환경에서 기기 설치는 확인하지 못했다
 - Flutter 3.47 이후 `package:flutter/material.dart`가 분리 패키지로 옮겨가는 중이라, 분석 설정에서 그 사용 중단 안내만 무시한다. 화면은 프레임워크 Material 위젯을 그대로 쓴다
 
+## 아이콘과 스플래시
+
+런처 아이콘은 `flutter_launcher_icons`, 시작 화면은 `flutter_native_splash`로 만든다. 원본은 `assets/icon/`의 올리브색 잎이다. 배경은 앱 배경 `#F4F1E8`, 어두운 모드는 `#1C2414`, Android 12+ 아이콘 원은 `#345017`이다. Dart 쪽 스플래시 화면은 없고, 첫 프레임이 그려지면 네이티브 스플래시가 바로 사라진다.
+
+```bash
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
 ## 글꼴
 
 IBM Plex Sans KR (SIL Open Font License). 라이선스 전문은 `licenses/IBMPlexSansKR-OFL.txt`이다.
