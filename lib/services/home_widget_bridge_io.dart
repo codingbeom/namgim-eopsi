@@ -7,6 +7,21 @@ import 'package:home_widget/home_widget.dart';
 const namgimWidgetProvider = 'NamgimWidgetProvider';
 const namgimWidgetQualifiedName = 'kr.namgim.namgim_eopsi.NamgimWidgetProvider';
 
+const _androidWidgetProviders = [
+  (
+    name: namgimWidgetProvider,
+    qualifiedName: namgimWidgetQualifiedName,
+  ),
+  (
+    name: 'NamgimStripWidgetProvider',
+    qualifiedName: 'kr.namgim.namgim_eopsi.NamgimStripWidgetProvider',
+  ),
+  (
+    name: 'NamgimCompactWidgetProvider',
+    qualifiedName: 'kr.namgim.namgim_eopsi.NamgimCompactWidgetProvider',
+  ),
+];
+
 bool get _androidHomeWidget => Platform.isAndroid;
 
 /// Desktop, tests, and a missing plugin channel leave the widget untouched.
@@ -29,11 +44,13 @@ Future<void> writeHomeWidgetPayload(Map<String, String> payload) async {
     for (final entry in payload.entries) {
       await HomeWidget.saveWidgetData<String>(entry.key, entry.value);
     }
-    await HomeWidget.updateWidget(
-      name: namgimWidgetProvider,
-      androidName: namgimWidgetProvider,
-      qualifiedAndroidName: namgimWidgetQualifiedName,
-    );
+    for (final provider in _androidWidgetProviders) {
+      await HomeWidget.updateWidget(
+        name: provider.name,
+        androidName: provider.name,
+        qualifiedAndroidName: provider.qualifiedName,
+      );
+    }
   } on MissingPluginException {
     return;
   } catch (error, stack) {

@@ -39,6 +39,7 @@ class NamgimWidgetProvider : HomeWidgetProvider() {
         views.setOnClickPendingIntent(R.id.widget_root, openHome)
         views.setOnClickPendingIntent(R.id.widget_header, openHome)
         views.setOnClickPendingIntent(R.id.widget_title, openHome)
+        views.setOnClickPendingIntent(R.id.widget_card, openHome)
 
         val openAdd = HomeWidgetLaunchIntent.getActivity(
             context,
@@ -54,31 +55,67 @@ class NamgimWidgetProvider : HomeWidgetProvider() {
         views: RemoteViews,
         widgetData: SharedPreferences,
     ) {
-        views.setTextViewText(R.id.widget_summary, widgetData.getString("summary", ""))
-        views.setTextViewText(R.id.widget_detail, widgetData.getString("detail", ""))
-        views.setViewVisibility(R.id.widget_empty, View.GONE)
+        val imminentCount = widgetData.getString("imminent_count", "0")?.toIntOrNull() ?: 0
+        val summary = widgetData.getString("summary", "").orEmpty()
+        val detail = widgetData.getString("detail", "").orEmpty()
 
-        bindImminent(views, widgetData, 1, R.id.item_row_1, R.id.item1_name, R.id.item1_badge)
-        bindImminent(views, widgetData, 2, R.id.item_row_2, R.id.item2_name, R.id.item2_badge)
-        bindImminent(views, widgetData, 3, R.id.item_row_3, R.id.item3_name, R.id.item3_badge)
+        views.setTextViewText(
+            R.id.widget_summary,
+            if (imminentCount == 0) "임박 없음" else summary,
+        )
+        if (imminentCount > 0) {
+            views.setInt(R.id.widget_summary, "setBackgroundResource", R.drawable.widget_badge_today)
+            views.setTextColor(R.id.widget_summary, Color.parseColor("#D95F14"))
+        } else {
+            views.setInt(R.id.widget_summary, "setBackgroundResource", R.drawable.widget_badge)
+            views.setTextColor(R.id.widget_summary, Color.parseColor("#345017"))
+        }
+
+        val has1 = bindImminent(views, widgetData, 1, R.id.item_row_1, R.id.item1_name, R.id.item1_badge)
+        val has2 = bindImminent(views, widgetData, 2, R.id.item_row_2, R.id.item2_name, R.id.item2_badge)
+        val has3 = bindImminent(views, widgetData, 3, R.id.item_row_3, R.id.item3_name, R.id.item3_badge)
+        views.setViewVisibility(R.id.item_divider_1, if (has1 && has2) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.item_divider_2, if (has2 && has3) View.VISIBLE else View.GONE)
+
+        if (has1) {
+            views.setViewVisibility(R.id.widget_empty, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
+            views.setTextViewText(
+                R.id.widget_empty,
+                detail.ifEmpty { "오늘은 바로 챙길 재료가 없어요" },
+            )
+        }
 
         val favoriteCount = widgetData.getString("favorite_count", "0")?.toIntOrNull() ?: 0
         views.setTextViewText(
             R.id.widget_favorites_label,
-            widgetData.getString("favorites_label", "즐겨찾기"),
+            if (favoriteCount == 0) {
+                widgetData.getString("favorites_label", "즐겨찾기가 없어요")
+            } else {
+                "빠른 담기"
+            },
         )
         val hint = widgetData.getString("favorites_hint", "").orEmpty()
-        if (favoriteCount == 0 || hint.isNotEmpty()) {
+        if (favoriteCount == 0) {
+            views.setViewVisibility(R.id.widget_favorites_row, View.GONE)
             views.setViewVisibility(R.id.widget_favorites_hint, View.VISIBLE)
-            views.setTextViewText(R.id.widget_favorites_hint, hint)
+            views.setTextViewText(
+                R.id.widget_favorites_hint,
+                hint.ifEmpty { "앱에서 즐겨찾기를 담아 두면 바로 추가해요" },
+            )
         } else {
+            views.setViewVisibility(R.id.widget_favorites_row, View.VISIBLE)
             views.setViewVisibility(R.id.widget_favorites_hint, View.GONE)
         }
 
-        bindFavorite(context, views, widgetData, 1, R.id.fav1)
-        bindFavorite(context, views, widgetData, 2, R.id.fav2)
-        bindFavorite(context, views, widgetData, 3, R.id.fav3)
-        bindFavorite(context, views, widgetData, 4, R.id.fav4)
+        val fav1 = bindFavorite(context, views, widgetData, 1, R.id.fav1)
+        val fav2 = bindFavorite(context, views, widgetData, 2, R.id.fav2)
+        val fav3 = bindFavorite(context, views, widgetData, 3, R.id.fav3)
+        val fav4 = bindFavorite(context, views, widgetData, 4, R.id.fav4)
+        views.setViewVisibility(R.id.fav_gap_1, if (fav1 && fav2) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.fav_gap_2, if (fav2 && fav3) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.fav_gap_3, if (fav3 && fav4) View.VISIBLE else View.GONE)
     }
 
     private fun bindImminent(
@@ -88,16 +125,19 @@ class NamgimWidgetProvider : HomeWidgetProvider() {
         rowId: Int,
         nameId: Int,
         badgeId: Int,
-    ) {
+    ): Boolean {
         val name = widgetData.getString("item${slot}_name", "").orEmpty()
         if (name.isEmpty()) {
             views.setViewVisibility(rowId, View.GONE)
-            return
+            return false
         }
+        val tone = widgetData.getString("item${slot}_tone", "")
         views.setViewVisibility(rowId, View.VISIBLE)
         views.setTextViewText(nameId, name)
         views.setTextViewText(badgeId, widgetData.getString("item${slot}_badge", ""))
-        views.setTextColor(badgeId, badgeColor(widgetData.getString("item${slot}_tone", "")))
+        views.setInt(badgeId, "setBackgroundResource", NamgimWidgetStyle.badgeBackground(tone))
+        views.setTextColor(badgeId, NamgimWidgetStyle.badgeColor(tone))
+        return true
     }
 
     private fun bindFavorite(
@@ -106,20 +146,21 @@ class NamgimWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
         slot: Int,
         viewId: Int,
-    ) {
+    ): Boolean {
         val name = widgetData.getString("fav${slot}_name", "").orEmpty()
         val id = widgetData.getString("fav${slot}_id", "").orEmpty()
         if (name.isEmpty() || id.isEmpty()) {
             views.setViewVisibility(viewId, View.GONE)
-            return
+            return false
         }
         views.setViewVisibility(viewId, View.VISIBLE)
-        views.setTextViewText(viewId, name)
+        views.setTextViewText(viewId, "+ $name")
         views.setContentDescription(viewId, "$name 담기")
         views.setOnClickPendingIntent(
             viewId,
             favoriteIntent(context, id, requestCode = 4100 + slot),
         )
+        return true
     }
 
     private fun favoriteIntent(context: Context, id: String, requestCode: Int): PendingIntent {
@@ -130,12 +171,23 @@ class NamgimWidgetProvider : HomeWidgetProvider() {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(context, requestCode, intent, flags)
     }
+}
 
-    private fun badgeColor(tone: String?): Int {
+internal object NamgimWidgetStyle {
+    fun badgeBackground(tone: String?): Int {
+        return when (tone) {
+            "overdue" -> R.drawable.widget_badge_overdue
+            "today" -> R.drawable.widget_badge_today
+            "soon" -> R.drawable.widget_badge_soon
+            else -> R.drawable.widget_badge
+        }
+    }
+
+    fun badgeColor(tone: String?): Int {
         return when (tone) {
             "overdue" -> Color.parseColor("#B42318")
-            "today" -> Color.parseColor("#FE8D47")
-            "soon" -> Color.parseColor("#C47B12")
+            "today" -> Color.parseColor("#D95F14")
+            "soon" -> Color.parseColor("#A8640B")
             else -> Color.parseColor("#345017")
         }
     }

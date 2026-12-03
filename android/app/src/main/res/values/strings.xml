@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">남김없이</string>
+    <string name="widget_name">남김없이 (전체)</string>
     <string name="widget_description">임박한 재료와 즐겨찾기를 홈 화면에서 확인해요</string>
+    <string name="widget_strip_name">남김없이 (한 줄)</string>
+    <string name="widget_strip_description">가장 급한 재료와 담기 버튼을 한 줄로 봐요</string>
+    <string name="widget_compact_name">남김없이 (미니)</string>
+    <string name="widget_compact_description">임박한 재료를 2×2 카드로 간단히 확인해요</string>
 </resources>

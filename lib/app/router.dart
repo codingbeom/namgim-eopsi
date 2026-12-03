@@ -9,6 +9,7 @@ import '../features/recipes/recipe_catalog_screen.dart';
 import '../features/recipes/recipes_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../services/home_widget_actions.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -16,6 +17,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootKey,
     initialLocation: '/home',
+    redirect: (context, state) {
+      final fromWidget = widgetLaunchLocation(state.uri);
+      if (fromWidget != null) return fromWidget;
+      if (state.uri.path.isEmpty || state.uri.path == '/') {
+        return '/home';
+      }
+      return null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

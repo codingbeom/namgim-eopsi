@@ -116,7 +116,14 @@ class _NotificationHostState extends ConsumerState<NotificationHost>
     if (uri == null || !mounted) return;
     final location = widgetLaunchLocation(uri);
     if (location == null) return;
-    ref.read(routerProvider).go(location);
+    final router = ref.read(routerProvider);
+    if (location == '/add') {
+      if (router.state.matchedLocation == '/add') return;
+      router.go('/home');
+      unawaited(router.push('/add'));
+      return;
+    }
+    router.go(location);
   }
 
   Future<void> _handleAction(NotificationActionPlan plan) async {

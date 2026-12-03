@@ -354,7 +354,11 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
       }
       if (!mounted) return;
       AppToast.show(context, '$name 담았어요', kind: AppToastKind.success);
-      context.pop();
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/home');
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
